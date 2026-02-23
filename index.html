@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDibot | SONGKLANAGARIND HOSPITAL</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+            --secondary-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --accent-color: #ff6b6b;
+            --text-main: #2d3436;
+            --bg-color: #f0f2f5;
+            --card-radius: 24px;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        /* ภาพเคลื่อนไหว */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: translate(-50%, -50%) scale(0.9); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 12px rgba(255, 107, 107, 0); }
+            100% { transform: translate(-50%, -50%) scale(0.9); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        /* Path Animation */
+        /* ภาพเคลื่อนไหวเส้นทาง */
+        @keyframes dash {
+            to { stroke-dashoffset: -20; }
+        }
+
+        .view-section { display: none; animation: slideUpFade 0.5s ease-out; }
+        .view-section.active { display: block; }
+
+        /* Welcome View */
+        /* หน้าต้อนรับ */
+        #welcome-view {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), url('https://img.freepik.com/free-photo/blur-hospital_1203-7957.jpg') center/cover;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: var(--card-radius);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        /* Brand Logo Style */
+        /* สไตล์โลโก้แบรนด์ */
+        .brand-logo { 
+            display: block; 
+            margin-left: auto; 
+            margin-right: auto;
+            width: 100%; 
+            max-width: 350px; 
+            height: auto; 
+            margin-bottom: 20px; 
+            object-fit: contain; 
+        }
+
+        .btn-start {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50px;
+            height: 50px;
+            line-height: 50px;
+            width: 100%;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0,131,176,0.3);
+            transition: 0.3s;
+        }
+        .btn-start:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,131,176,0.4); }
+
+        /* Finder App */
+        /* ส่วนค้นหา */
+        .app-header {
+            background: var(--primary-gradient);
+            padding: 30px 0 80px;
+            border-radius: 0 0 40px 40px;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .app-container { margin-top: -60px; padding-bottom: 40px; }
+
+        .main-card {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            min-height: 500px;
+        }
+
+        .section-label {
+            font-size: 0.95rem;
+            color: #636e72;
+            font-weight: 500;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .section-label i { margin-right: 8px; color: #00b4db; }
+
+        /* Quick Menu Grid (2x2) */
+        /* ตารางเมนูด่วน (2x2) */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .menu-item {
+            background: #fff;
+            border: 1px solid #eef2f3;
+            border-radius: 16px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-item:hover { transform: translateY(-5px); border-color: #00b4db; box-shadow: 0 8px 20px rgba(0,180,219,0.15); }
+
+        .menu-icon {
+            width: 55px;
+            height: 55px;
+            background: #e1f5fe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            color: #0288d1;
+            font-size: 26px;
+        }
+
+        .menu-text { font-size: 0.9rem; font-weight: 500; color: #333; display: block; line-height: 1.3; }
+
+        /* Clinic List */
+        /* รายการคลินิก */
+        .clinic-container {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px dashed #b2ebf2;
+        }
+
+        .clinic-row {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+        .clinic-row:hover { border-color: #00b4db; background: #e1f5fe; }
+        .clinic-thumb { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; margin-right: 12px; }
+
+        /* Dropdown */
+        /* เมนูแบบเลื่อนลง */
+        .custom-select-wrapper {
+            position: relative;
+            background: #fff;
+            border-radius: 15px;
+            padding: 0 10px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* Map Section */
+        /* ส่วนแผนที่ */
+        .map-section { display: none; margin-top: 20px; }
+        
+        .map-frame {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 3px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            background: #eee;
+            line-height: 0;
+        }
+        
+        .map-img { width: 100%; display: block; }
+
+        /* SVG Overlay for Path */
+        /* เลเยอร์ SVG สำหรับเส้นทาง */
+        #map-svg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        
+        .path-line {
+            fill: none;
+            stroke: #ff5252;     /* สีเส้นแดง */
+            stroke-width: 1;     /* <--- ปรับลดขนาดลงเหลือ 1 (เดิม 1.5) */
+            stroke-dasharray: 4; /* ความห่างเส้นประ (เลขน้อย = ถี่มาก) */
+            stroke-linecap: round;
+            animation: dash 1s linear infinite;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2));
+        }
+
+        .start-point-dot {
+            fill: #00b4db;
+            stroke: white;
+            stroke-width: 2;
+        }
+
+        .map-pin {
+            position: absolute;
+            width: 15px;         
+            height: 15px;        
+            background: var(--accent-color);
+            border: 2px solid white; 
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 8px;      
+            animation: pulse-ring 2s infinite;
+        }
+
+        /* เพิ่มสไตล์สำหรับหมุดจุดเริ่มต้น (ให้ขนาดเท่ากันแต่คนละสี) */
+        .start-pin {
+            position: absolute;
+            width: 15px;         
+            height: 15px;        
+            background: #00b4db; 
+            border: 2px solid white; 
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        /* Modal */
+        /* หน้าต่างป๊อปอัพ (Modal) */
+        .modal { border-radius: 20px; max-width: 500px; }
+        .modal-content { padding: 0; }
+        
+        /* [แก้ไข] ปรับรูปใน Modal ให้แสดงเต็มขนาด ไม่ถูกตัด */
+        .modal-img { 
+            width: 100%; 
+            height: auto;        /* ให้ความสูงปรับตามสัดส่วนรูปจริง */
+            max-height: 70vh;    /* จำกัดความสูงไม่ให้เกิน 70% ของหน้าจอ */
+            object-fit: contain; /* แสดงรูปให้ครบทั้งใบ */
+            display: block;      /* ลบช่องว่างด้านล่างรูป */
+            background-color: #f5f5f5; 
+        }
+        
+        .modal-info { padding: 20px; text-align: center; }
+        .floor-badge {
+            display: inline-block;
+            background: var(--secondary-gradient);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 1px solid #ddd;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: #777;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VIEW 1: WELCOME -->
+    <div id="welcome-view" class="view-section active">
+        <div class="welcome-card">
+            <img src="https://lh3.googleusercontent.com/pw/AP1GczPzTeLWdyuJzhbyolaD1PZsVfG2fgAPmMPe2Of2tYWDGUjvt2BZc7bvZKzLpO46Dyw51TbrTTMFaNNts5bkuCWWdb6eFY3oISvhhd6JLXRAThFKf1cjfUz73Gh7yfV3mXVwBauKO5tT5lTaqeje6i3mQw=w886-h591-s-no-gm?authuser=0" 
+                 class="brand-logo" 
+                 alt="Logo"
+                 style="max-height: 200px;">
+            
+            <h5 style="margin: 10px 0 5px; font-weight: 600; color: #0083b0; letter-spacing: 0.5px;">SONGKLANAGARIND HOSPITAL</h5>
+            
+            <p class="grey-text" style="margin-top: 5px;">ค้นหาจุดบริการและนำทาง<br>ภายในโรงพยาบาล</p>
+            <button class="btn-start waves-effect waves-light" onclick="startApp()">
+                เข้าสู่ระบบ <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- VIEW 2: FINDER -->
+    <div id="finder-view" class="view-section">
+        <div class="app-header">
+            <div class="container">
+                <h5 style="margin: 0; font-weight: 500;">บริการที่ต้องการ</h5>
+                <p style="margin: 5px 0 0; opacity: 0.9;">เลือกบริการด้านล่างเพื่อนำทาง</p>
+            </div>
+        </div>
+
+        <div class="container app-container">
+            <div class="row">
+                <div class="col s12 m10 offset-m1 l8 offset-l2">
+                    
+                    <div class="main-card">
+                        
+                        <!-- Quick Menu (4 Buttons) -->
+                        <div class="section-label"><i class="fas fa-th-large"></i> เมนูบริการหลัก</div>
+                        <div class="menu-grid">
+                            <!-- 1. [แก้ไข] เปลี่ยนจาก จุดยืนยันตัวตน เป็น ห้องจ่ายยา -->
+                            <div class="menu-item" onclick="selectService('จ่ายยาผู้ป่วยนอก')">
+                                <div class="menu-icon" style="color: #4CAF50; background: #E8F5E9;"><i class="fas fa-pills"></i></div>
+                                <span class="menu-text">ห้องจ่ายยา<br>(Pharmacy)</span>
+                            </div>
+
+                            <!-- 2. ห้องเจาะเลือด -->
+                            <div class="menu-item" onclick="selectService('ห้องเจาะเลือด')">
+                                <div class="menu-icon"><i class="fas fa-tint"></i></div>
+                                <span class="menu-text">ห้องเจาะเลือด<br>(Lab)</span>
+                            </div>
+
+                            <!-- 3. การเงิน (ตัดคำว่าจ่ายยาออกตามที่ขอ) -->
+                            <div class="menu-item" onclick="selectService('การเงินผู้ป่วยนอก')">
+                                <div class="menu-icon"><i class="fas fa-cash-register"></i></div>
+                                <span class="menu-text">การเงิน<br>(Finance)</span>
+                            </div>
+
+                            <!-- 4. คลินิกต่างๆ -->
+                            <div class="menu-item" onclick="toggleClinic()">
+                                <div class="menu-icon" style="background:#e8f5e9; color:#43a047;"><i class="fas fa-user-md"></i></div>
+                                <span class="menu-text">คลินิกต่างๆ<br>(Clinics)</span>
+                            </div>
+                        </div>
+
+                        <!-- Clinic Sub-menu -->
+                        <div id="clinic-list" class="clinic-container">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                                <small style="font-weight:600;">เลือกคลินิก:</small>
+                                <small onclick="toggleClinic()" style="cursor:pointer; color:#f44336;">ปิด X</small>
+                            </div>
+                            
+                            <div class="clinic-row" onclick="selectService('คลินิกอายุรกรรม')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczNDvupbc-Dv_drPuq7At7Pe3zGaDGWyydX3ATBdGHJMTJf2DEOwzYaLoSOluGLAAGHjRyMEx82wTeNv30_D2sYerMY0cFvfzubajMji9AuFkzFZptYRgsFF1kEOUk5Qb-OnPV2kvEP4cbvGRjEYuwdl7Q=w913-h913-s-no-gm?authuser=0" class="clinic-thumb">
+                                <div><div style="font-weight:500;">คลินิกอายุรกรรม</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                            <div class="clinic-row" onclick="selectService('คลินิกศัลยกรรม')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczNugWys3cgEGkXs8RhzJLhaWE_uhXnCFT166o7hAcYY5mfkTnvO1svYu3zmqpao9UQC0JnK5EM56AoPeviTj8Fj98FreKYOa3EKaacF9Ork7vE35etbiO27Zrq7X3RRYHpwKQZrWmYkirw_627mYjg4Iw=w913-h913-s-no-gm?authuser=0" class="clinic-thumb">
+                                <div><div style="font-weight:500;">คลินิกศัลยกรรม</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                            <div class="clinic-row" onclick="selectService('คลินิกห้องทำเเผลฉีดยา')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczNRbeB-oYU4YAVs3mIfLqHfO4yOKplX_19pxMv385DvWdMQgMnV-_m1inMEyl-PacyJvegrvWZF_hQUNc3vJvIm8gRpYGg_Pc8hZEZ6tsdFJoSU8WGY5MvQL_w6QDC4c-zDPlIkz1hsFd-xN_7UxdFfXg=w913-h913-s-no-gm?authuser=0" class="clinic-thumb">
+                                <div><div style="font-weight:500;">ห้องทำแผล/ฉีดยา</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                            <div class="clinic-row" onclick="selectService('คลินิกตา')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczMZX86kE-ZIwG910EMCbw47qmtAFv08OvSW6I_Lc15iU2bwjoXcMJC3o4hu9o9NvXPjqugO8bdeQtRwNlN01qSIHFmQXQIHUFScIxBRK3uJMQNuUUM4Kq1kTsxjdOd2uPQbjk0VtfxZt7cVsfkziK1dpQ=w913-h913-s-no-gm?authuser=0" class="clinic-thumb">
+                                <div><div style="font-weight:500;">คลินิกตา (จักษุ)</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                            <div class="clinic-row" onclick="selectService('คลินิกหู คอ จมูก')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczOLptCAEaL3QSGcPERvWxZli2Awr8MzyxQqm1MA241sXvEBv-IV8p96IHnmC244lTWDDc2HWYhCw4zDFV5m4iazLLTl2gKWKgmdqgzrORJmsKtkB69hZiewFzufCCJkgUZkywYMo0wE6Z9krIW7G50fPg=w913-h913-s-no-gm?authuser=0" class="clinic-thumb">
+                                <div><div style="font-weight:500;">คลินิกหู คอ จมูก</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                        
+                            <div class="clinic-row" onclick="selectService('คลินิกจิตเวช')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczN_P9F6zoWMmvB5s90V4SENAl6V4bDsN8muD-v5J7cuPiqxzBKDqYXbCa45QfMeuj0caQn3F2EwUIwuZJCRz3diLz_ab1D7Apck_5uIdi7dGGVWIdMlfIn9oDcmaM54LoIm-tRYhEqULDEuCYryWWbVyA=w500-h500-s-no-gm" class="clinic-thumb">
+                                <div><div style="font-weight:500;">คลินิกจิตเวช</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                           
+                            <div class="clinic-row" onclick="selectService('คลินิกเด็ก')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczO2E5PP7JFcaID9lUlY5TzycFZbuIbFyOWw80nYT5a2bTSlxJFAsuEBdg9XquEoHLrs4QjxGztB7F8D9eQqQJirYUtH1-bQrL_Cji_mUfhmDRCWPjAu4bErBuchOU9XDIcfPb99tPDOBc9YJQK5feI5AA=w500-h500-s-no-gm" class="clinic-thumb">
+                                <div><div style="font-weight:500;">คลินิกเด็ก</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                            
+                             <div class="clinic-row" onclick="selectService('คลินิกระงับปวดและฝังเข็ม')">
+                                <img src="https://lh3.googleusercontent.com/pw/AP1GczNVpju42cFAaUgvsS1XqBMWFRtQNpP4CY48o7_fbtctnmMdjLPzx1jTAAV7iClliGuV72hq3hoN5wl5NU-EP4kDGjvbGryRsijY87aiphscL9d0KdaRrbkEzyoRzXM9ZOakIbxKTH89c9KHqoxkZHtvsw=w500-h500-s-no-gm?authuser=0" class="clinic-thumb">
+                                <div><div style="font-weight:500;">คลินิกระงับปวดและคลินิกฝังเข็ม</div><small class="grey-text">ชั้น 1</small></div>
+                            </div>
+                        </div>
+
+                        <!-- Dropdown -->
+                        <div class="section-label"><i class="fas fa-list-ul"></i> แผนกอื่นๆ ทั้งหมด</div>
+                        <div class="custom-select-wrapper">
+                            <select id="other-services" onchange="selectService(this.value)">
+                                <option value="" disabled selected>แตะเพื่อเลือกสถานที่...</option>
+                                <optgroup label="ชั้น B">
+                                    <option value="รังสีรักษาเเละมะเร็งวิทยา">รังสีรักษาและมะเร็งวิทยา</option>
+                                    <option value="ศูนย์ เอ็ม อาร์ ไอ">ศูนย์ เอ็ม อาร์ ไอ (MRI)</option>
+                                    <option value="ศูนย์อาหาร">ศูนย์อาหาร</option>
+                                </optgroup>
+                                <optgroup label="ชั้น 1">
+                                    <option value="เวชระเบียน(ห้องบัตร)">เวชระเบียน (ห้องบัตร)</option>
+                                    <option value="ช่องสิทธิประโยชน์ผู้ป่วย">ช่องสิทธิประโยชน์ผู้ป่วย</option>
+                                    <option value="ศูนย์จองห้องพักพิเศษ">ศูนย์จองห้องพักพิเศษ</option>
+                                    <option value="ศูนย์เอกซเรย์คอมพิวเตอร์">ศูนย์เอกซเรย์คอมพิวเตอร์</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Map Section -->
+                        <div id="map-section" class="map-section">
+                            <div class="divider" style="margin:20px 0;"></div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <span style="font-weight:500;">แผนผังนำทาง</span>
+                                <span id="map-floor-tag" class="floor-badge">ชั้น -</span>
+                            </div>
+                            
+                            <div class="map-frame">
+                                <img id="map-img" src="" class="map-img">
+                                <svg id="map-svg-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                    <!-- Path will be injected here -->
+                                </svg>
+                                <div id="pin-container"></div>
+                            </div>
+                            <p class="center-align grey-text" style="font-size:0.8rem; margin-top:10px;">
+                                <i class="fas fa-walking"></i> เส้นประแสดงเส้นทางเดินจากทางเข้า/ลิฟต์
+                            </p>
+                        </div>
+
+                        <div class="center-align">
+                            <button class="back-btn" onclick="location.reload()">
+                                <i class="fas fa-home"></i> กลับหน้าแรก
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="info-modal" class="modal">
+        <div class="modal-content">
+            <img id="modal-img" src="" class="modal-img">
+            <div class="modal-info">
+                <span id="modal-floor" class="floor-badge">ชั้น -</span>
+                <h5 id="modal-title" style="margin:5px 0 10px; font-weight:600;">ชื่อสถานที่</h5>
+                <p class="grey-text">เปิดให้บริการตามเวลาราชการ<br>ติดต่อเจ้าหน้าที่ได้ที่เคาน์เตอร์นี้</p>
+                <a href="#!" class="modal-close waves-effect waves-green btn-flat" style="background:#e0f2f1; width:100%; border-radius:20px;">รับทราบ</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
+    <script>
+        // ==========================================
+        //  [1] กำหนดจุดเริ่มต้น (Start Point) ของแต่ละชั้น
+        // ==========================================
+        const floorStarts = {
+            "B": { x: 89, y: 83 }, // จุดเริ่มต้นชั้น B (89, 83)
+            "1": { x: 45, y: 79 }, // จุดเริ่มต้นสำหรับชั้น 1 (หน้าประตู) [แก้ไขเป็น 45, 79]
+            // [แก้ไข] ลบจุดเริ่มต้นชั้น 2 ออก
+        };
+
+        // ==========================================
+        //  [2] ข้อมูลจุดบริการ และเส้นทางเดิน (Custom Path)
+        // ==========================================
+        // [ส่วนแก้ไข 2] วิธีปรับทิศทางเส้น:
+        // ตัวเลขแรก (X): ซ้าย-ขวา (0=ซ้ายสุด, 100=ขวาสุด)
+        // ตัวเลขหลัง (Y): บน-ล่าง (0=บนสุด, 100=ล่างสุด)
+        const services = {
+            
+            // [CUSTOM PATH] ห้องเจาะเลือด (แก้ไขจุดปลายทางใหม่)
+            "ห้องเจาะเลือด": { 
+                floor: "1", 
+                
+                // [จุดที่ 1] แก้พิกัดหมุด
+                x: "44%",  // 47% จากซ้าย
+                y: "12%",  // 18% จากด้านบน
+                
+                img: "https://lh3.googleusercontent.com/pw/AP1GczNWcK72LtDVIjgp7LLUJ9GJtW5r_Cl7I-867h6Nyr2pAY2n4Qg_VIVWkswAZAn-yqFaSsKoSE_sg73CGh9Uf2sz2cbKuY4dcf-euRxGDbXKtYgsRIXK4i9-bFsXv4j7XvNE6hr6Y8USXpDgQnjweRAF8A=w684-h912-s-no-gm?authuser=0",
+                
+                
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 23 L 44 23 L 44 12" 
+            },
+
+            // ชั้น 1
+            "เวชระเบียน(ห้องบัตร)": { 
+                floor: "1", 
+                x: "64%", y: "72%", 
+                img: "https://lh3.googleusercontent.com/pw/AP1GczN4r5ehrMeGrfnIw3VAwrbz-QynrI70ycQ4DtDhTuVyPgKTcKWMS2mJr8t3GyXMvTgu0UQSn519vzAs_ghJFBnX4eUHalDes64WctOjXG4faM3zrZuma6y_5kNrJw09Q1D56ojG_5zEsgsaHta0DKOZIA=w684-h912-s-no-gm?authuser=0",
+                // แก้ไขเส้นทาง: เริ่มจากจุดเดิม (43, 79) -> ขึ้นมาทางแยก (43, 72) -> ขวาเข้าหมุด (54, 72)
+                customPath: "M 45 79 L 45 72 L 64 72"
+            },
+            "จุดยืนยันตัวตน": { 
+                floor: "1", 
+                x: "40%", y: "54%", 
+                img: "https://lh3.googleusercontent.com/pw/AP1GczP3Wu1yCWJlWjJMsfdU51R092N5pKYbJ9ZvqcFloMB_tJAHHihjbXXCl-60fvMQgddJXhN_hE1Guik3zazfL--GEZ8GO8tOMdD8Wf3N09Jz0ia5NA4N1umlOvLI3BobdfUQKNjW88WDO_fB-aWW6ko6TA=w685-h914-s-no-gm",
+                // เส้นทาง: เริ่ม (43, 79) -> ขึ้น (43, 75) -> ขวา (47, 75) -> ซ้าย/ขึ้น (47, 60) -> ขวา (55, 60) -> ขึ้น (55, 45) -> ซ้ายเข้าหมุด (20, 45)
+                customPath: "M 45 79 L 45 71 L 50 71 L 50 54 L 40 54" 
+            },
+            "ช่องสิทธิประโยชน์ผู้ป่วย": { 
+                floor: "1", 
+                x: "47%", y: "53%", 
+                img: "https://lh3.googleusercontent.com/pw/AP1GczPpBv1_9RA2C-FcE-TaTu7ilBp8RS8_rxtMBFtPcjJhXTi-s-5Xh_ktpJFc2LAMbzZjhekl2p53hV6Jvp9wFHfVSiLecK0HLjkNeP7aIh1VQrJHEHrZM6YkrKPZRzC9AENGGrieyZonOLK07NwkAp6jpw=w684-h912-s-no-gm?authuser=0",
+                // เส้นทาง: เริ่ม (43, 79) -> ขึ้น (43, 75) -> ซ้ายเข้าหมุด (25, 75)
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 53 L 47 53"
+            },
+            
+            // ==========================================
+            // [แก้ไขจุดการเงินผู้ป่วยนอก]
+            // ==========================================
+            "การเงินผู้ป่วยนอก": { 
+                floor: "1", 
+                x: "42%", y: "53%", 
+                // [แก้ไข] อัปเดตรูปภาพการเงินผู้ป่วยนอกใหม่
+                img: "https://lh3.googleusercontent.com/pw/AP1GczOY1hhpdtFusuXAAZ1g10y4KoAOmUzbZzD805KursvqtFLyAIr-5sSXhqMI6gbLewnvS46zjFa_EBklTOx3BSdL8vstyorMH_c1uRcuwm0fnExLypLaij4iMu-2Qt5KQr7rq7Zjn5n4qDlVvCKm6XXiXA=w685-h913-s-no-gm",
+                // เส้นทาง: กลับมาใช้จุดเริ่มต้นเดิม (43, 79) -> ขึ้นไปแยก (43, 65) -> ซ้าย (15, 65) -> ขึ้นถึง y58 (15, 58) -> ขวาเข้าหมุด (34, 58)
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 53 L 42 53"
+            },
+            
+            "จ่ายยาผู้ป่วยนอก": { 
+                floor: "1", 
+                x: "24%", y: "50%", 
+                img: "https://lh3.googleusercontent.com/pw/AP1GczNhnOrmKVE1o3kUkbVk-im1JBAeJY4iEseqZ8Ux3RrZxOucjaJUqnTWf_DPwyOeT5o1_hwsLqJkzd1TNRk72fWMrjItqmj92JYgFLb4SdAhr2VuryMjseWKOX9fv5sAUiX9tTE1oqX2Hqd_HY9tKQHSkw=w684-h912-s-no-gm?authuser=0",
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 50 L 24 50"
+            },
+            
+            // ==========================================
+          
+            // ==========================================
+            "คลินิกอายุรกรรม": { 
+                floor: "1", 
+                x: "67%", y: "66%", // พิกัดหมุด (เหนือเวชระเบียน)
+                img: "https://lh3.googleusercontent.com/pw/AP1GczOzG9RURv9WwK1FenXMUcKp39LdEZuWIub4BjwDqhqZ1Dbr5hvg0IDGixZy3Lt2qXAxR-6LR2bn4RIfX-qPmMXxN8soWZ2nNzi_6qOeg88IsvCatGeIYn9_ROCfU_D8xee--BhmRM1bae731_nthDnONQ=w684-h912-s-no-gm?authuser=0", 
+                // เส้นทาง: กลับมาใช้จุดเริ่มต้นเดิม (43, 79)
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 66 L 67 66" 
+            },
+            
+            "คลินิกศัลยกรรม": { 
+                floor: "1", 
+                x: "63%", y: "54%", // พิกัดหมุด
+                img: "https://lh3.googleusercontent.com/pw/AP1GczMyP1yYtOvnypfOb8oIReoDeESmh0YmFh72V5DGP0ubWmvx9W_XLdTO3jfKuUFrY3nfsUk4bZRlwtvNj8vDtuwhliwJa1tee1X9qBxGwc5o6rUY8XDqrWq7Fsk1nKtbvRP_fY5QGwl2X2X6SpDAakx58g=w684-h912-s-no-gm?authuser=0",
+                // เส้นทาง: กลับมาใช้จุดเริ่มต้นเดิม (43, 79)
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 54 L 63 54"
+            },
+            
+            "คลินิกห้องทำเเผลฉีดยา": { 
+                floor: "1", 
+                x: "62%", y: "48%", // พิกัดหมุด
+                img: "https://lh3.googleusercontent.com/pw/AP1GczO4zi-xMMF7uzvfqdmToxbKGpiIVl12bnk3YpFjPErPfzWiomZRTqSlBx53KiENbuE57oSVpKipYLW6vuHHz6VFaa3ogprfnWqNeLZdCww3rouK7c82vWN3xeA6_qa8g-4HJfLhpkEtFRKX9R-IX8E8jQ=w684-h912-s-no-gm?authuser=0",
+                // เส้นทาง: กลับมาใช้จุดเริ่มต้นเดิม (43, 79)
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 48 L 62 48"
+            },
+            
+            "คลินิกตา": { 
+                floor: "1", 
+                x: "89%", y: "38%", // ตำแหน่งหมุด
+                img: "https://lh3.googleusercontent.com/pw/AP1GczOsw-aWKXRBTJQyQXCeapfdpxg59ux_SoKW0cr0IAQjfV9S99AMkWs8SJQES7CJqwY0_trklJ49HhdIZMET86IlD9MN2BMbh5IAee_RhTb9Nb1L71Jak-qIO8y_nVEs1pDoAUGaDQi2R-d0gi0hLWLj1A=w684-h912-s-no-gm?authuser=0",
+                // เส้นทาง: กลับมาใช้จุดเริ่มต้นเดิม (43, 79)
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 44 L 89 44 L 89 38"
+            },
+            
+            "คลินิกหู คอ จมูก": { 
+                floor: "1", 
+                x: "66%", y: "27%", // ตำแหน่งหมุด
+                img: "https://lh3.googleusercontent.com/pw/AP1GczNeyVuftLTfcpg0U9J99ubyQ-Z3VYLTmJA3CB26EnbbC4Z9mfKQhekgk0cwXSne-6_Ejz4r4AqcmSTosKCgNo3hEx8OIgYaSQVoF8n_YaP-Kg_Up5xRRgcoapFkqAJax-0Mq4xi0_-bCejjB9f0WsSaig=w684-h912-s-no-gm?authuser=0",
+                // เส้นทาง: กลับมาใช้จุดเริ่มต้นเดิม (43, 79)
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 33 L 66 33 L 66 27"
+            },
+            "ศูนย์จองห้องพักพิเศษ": { 
+                floor: "1", 
+                x: "57%", y: "62%", 
+                img: "https://lh3.googleusercontent.com/pw/AP1GczNSE2aQ_Mq5ujDjDR8sY7TUFiu4ecn_GtSTFh58Tb75r5AwcPwyxFIVsmGwOZRnvN9skNHf0syWkop8_hm2ZLFJ5vQtTxzK1nNvcDy49KySIVzJ_J9_BNXjcuQKDwULeqZjgDC9PyJRJ6kapva04fgwUQ=w684-h912-s-no-gm?authuser=0",
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 62 L 57 62"
+            },
+
+            
+            "ศูนย์เอกซเรย์คอมพิวเตอร์": {
+                floor: "1",
+                x: "25%", y: "6%",
+                img: "https://lh3.googleusercontent.com/pw/AP1GczMHqHAgkCuAHrVZJHfMgQwIx4VLfwcF5asV9Zcyb9Sh9SalgZsqUyi9vsc0bTKxoxtb6NsDvEeTTEsPSXL5mBMmKOAjaeP-_6-gQpDdEQR_eV5exqu0A6u6OuQXjbLcdd2DOR8X8TUYJQpEfGf7TEQ1Lg=w684-h912-s-no-gm?authuser=0", 
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 23 L 33 23 L 33 6 L 25 6"
+            },
+            
+           
+            "คลินิกจิตเวช": {
+                floor: "1",
+                x: "24%", y: "41%",
+                img: "https://lh3.googleusercontent.com/pw/AP1GczNrWKwKVmWP-D3XbqxzKuAcGvbehAGI544oBWCWZulkOiVScmoBA8w5yK-20NdFrfY6YtuOn5IBY1oSekKpFrQOPhipRt_H-1FiEGcCFdpcj8BEBKhcfD9whVrsfLWMgmMniReMNOv1LX-m2UZziW0Usg=w684-h912-s-no-gm?authuser=0",
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 50 L 38 50 L 38 37 L 24 37 L 24 41"
+            },
+          
+            "คลินิกเด็ก": {
+                floor: "1",
+                x: "4%", y: "37%",
+                img: "https://lh3.googleusercontent.com/pw/AP1GczMA_HroI_fzK10Jsh47Ek--DCwUZr1d-2vdW9NWOTmLkQXYJCHNxlJzSc5VOvTWRBMTFEKMe7oIsbu7LnPlFvb37ddW9K0mA-Ozr-VHJuDTVliO9S-x1UhAHJ6CUOMB-bAA8dbCqzzJDYzsFD7WbX1oQw=w684-h912-s-no-gm?authuser=0",
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 50 L 38 50 L 38 37 L 4 37"
+            },
+
+            
+            "คลินิกระงับปวดและฝังเข็ม": {
+                floor: "1",
+                x: "24%", y: "33%",
+                img: "https://lh3.googleusercontent.com/pw/AP1GczMQunPIgETSMAP-rA8LFw9v9BfSuRdR0kpDzIr7tZYx9JJ3SSo9Y4LU-ENr8XRdXllZtAvIzYyEP2IVrDuRpQDJFx1-lXYEw3VkG-qTBZTFp0tzDvToC08-kQZCrfP_3v1T0qMS8BoZbMWeQDrDPryG7A=w684-h912-s-no-gm?authuser=0",
+                customPath: "M 45 80 L 45 70 L 51 70 L 51 50 L 38 50 L 38 37 L 24 37 L 24 33"
+            },
+            
+        
+            "รังสีรักษาเเละมะเร็งวิทยา": { 
+                floor: "B", 
+                x: "58%", y: "22%", 
+                img: "https://lh3.googleusercontent.com/pw/AP1GczOHun88PqiKJpsmZcUVVO3sEjzf3QbXyZ-c-9FqkAKmTD7U-OmFOV3ueE2O1y4RJ-hMyY5JC8YU5wxsXDx6uSsUqQka9qGt2NQf9U_XL9cj8RXAkF0M3vUV8l23YK_ITXo4smE0Zq4EWpdnoM_bErjoLw=w684-h912-s-no-gm?authuser=0",
+                
+                customPath: "M 89 83 L 89 74 L 83 74 L 83 71 L 79 71 L 79 28 L 58 28 L 58 22" 
+            },
+            "ศูนย์ เอ็ม อาร์ ไอ": { 
+                floor: "B", 
+                x: "35%", y: "22%", 
+                img: "https://lh3.googleusercontent.com/pw/AP1GczPfeFm0Bsif3u_KERWM5A9UdiHLiHW_JGupnceWYgh0Jrqco4TqvcdiQAzP48Jc_Qq_bBh-XxpZgekznLJVhGNXmj3NV6Sey-i9G4cpaz3iL1rWjAFtu9GoiYCCP0t8vPB4n8tsiudwOWsO3k-mgCbm0g=w684-h912-s-no-gm?authuser=0",
+                
+                customPath: "M 89 83 L 89 74 L 83 74 L 83 71 L 79 71 L 79 28 L 35 28 L 35 22" 
+            },
+            
+            "ศูนย์อาหาร": { 
+                floor: "B", 
+                x: "23%", y: "80%", // ย้ายหมุดไปที่วงกลมสีเขียว (ปลายทาง)
+                img: "https://lh3.googleusercontent.com/pw/AP1GczNcN1GFQwsH9-O48gfPgnCXT-cFDijn6JfuFMAxeJvCaC1D7_KZdH699-Iqap_22qCdzGzi7fxI5sWhkJlRucmYEegQJX8qBxuY596XbLYK2nBRz3eolxxBH-rqxj0licPc1l1ssxxW6NTRdBnkgJdHAg=w684-h912-s-no-gm?authuser=0",
+                
+                customPath: "M 89 83 L 89 74 L 83 74 L 83 77 L 78 77 L 78 78 L 41 78 L 41 80 L 23 80" 
+            }
+        };
+
+        const floorMaps = {
+            "B": "https://lh3.googleusercontent.com/pw/AP1GczMj-GurQCqiTYo28E1DhG-N5_cmiPjK0m9d3qccngrNLYQy_hSv5bjJIYVROWYNXzHJB6KMhi5SNXdHCgiEaUui5I5Di-SN0tk0MddOlqgWBxcQH0P8ItMbMEv8uV-vawTcQYghUAdTIT3f1dMxlSB1Wg=w599-h847-s-no-gm?authuser=0",
+            "1": "https://lh3.googleusercontent.com/pw/AP1GczMTiQrzjqZ3AHruNRi0nZlOd_zNrDebC4spkc5WyaIuDOr9OAHWvQy7ugNdSk-PY6TnBR6xngyD7g12Zi7Q5bVjHrPdE-K9u6qJtTRwtB3Qnw1xttYE-85IKN-3nz8QDcGHwFGqKENyCMh1AoAAfBsemw=w855-h912-s-no-gm?authuser=0",
+            // รูปชั้น1-
+        };
+
+        $(document).ready(function(){
+            $('select').formSelect();
+            $('.modal').modal();
+        });
+
+        function startApp() {
+            $('#welcome-view').fadeOut(300, function(){
+                $('#finder-view').addClass('active');
+            });
+        }
+
+        function toggleClinic() {
+            $('#clinic-list').slideToggle();
+            if($('#clinic-list').is(':visible')) {
+                $('#map-section').slideUp();
+            }
+        }
+
+        function selectService(name) {
+            const data = services[name];
+            if(!data) return;
+
+            // อัปเดตแผนที่
+            $('#map-floor-tag').text("ชั้น " + data.floor);
+            $('#map-img').attr('src', floorMaps[data.floor]);
+
+            // ล้างเส้น SVG เดิม
+            $('#map-svg-layer').empty();
+
+            // คำนวณเส้นทาง
+            const floorStart = floorStarts[data.floor] || {x: 50, y: 95}; 
+            
+            if (data.customPath) {
+                // ใช้เส้นทางแบบกำหนดเอง (ลบ circle ออก เพราะใช้ div แทนแล้ว)
+                const pathSvg = `
+                    <path d="${data.customPath}" class="path-line" />
+                `;
+                $('#map-svg-layer').html(pathSvg);
+            } else {
+                // ใช้เส้นโค้งอัตโนมัติ (ลบ circle ออก)
+                const destX = parseFloat(data.x);
+                const destY = parseFloat(data.y);
+                const pathData = `M ${floorStart.x} ${floorStart.y} Q ${floorStart.x} ${destY} ${destX} ${destY}`;
+                
+                const pathSvg = `
+                    <path d="${pathData}" class="path-line" />
+                `;
+                $('#map-svg-layer').html(pathSvg);
+            }
+
+            // หมุดปลายทาง
+            const destPin = `<div class="map-pin" style="left:${data.x}; top:${data.y};" onclick="showModal('${name}')"><i class="fas fa-map-marker-alt"></i></div>`;
+            
+            // หมุดจุดเริ่มต้น (เพิ่มใหม่)
+            const startPin = `<div class="start-pin" style="left:${floorStart.x}%; top:${floorStart.y}%;"></div>`;
+
+            // ใส่หมุดทั้งสองลงในแผนที่
+            $('#pin-container').html(startPin + destPin);
+
+            // แสดงแผนที่
+            $('#map-section').slideDown();
+            
+            $('html, body').animate({
+                scrollTop: $("#map-section").offset().top - 80
+            }, 500);
+
+            $('#clinic-list').slideUp();
+            setTimeout(() => { showModal(name); }, 800);
+        }
+
+        function showModal(name) {
+            const data = services[name];
+            $('#modal-title').text(name);
+            $('#modal-floor').text("ชั้น " + data.floor);
+            $('#modal-img').attr('src', data.img);
+            M.Modal.getInstance($('#info-modal')).open();
+        }
+    </script>
+</body>
+</html>
